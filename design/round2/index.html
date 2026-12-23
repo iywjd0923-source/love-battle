@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121215"><title>러브배틀 · 팝아트 2차 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:0 clamp(14px,4vw,54px) 50px;background:#121215;color:#fff;font:15px/1.55 system-ui,sans-serif;letter-spacing:-.035em;word-break:keep-all}
+header,footer,.bar,.label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header,footer{padding:18px 0;font-size:13px;font-weight:750;color:#c5c5cd}
+header strong{color:white;font:italic 1000 19px Arial,sans-serif;letter-spacing:-1px}
+header em{color:#fcde32}a{color:inherit;text-underline-offset:4px}
+h1{margin:18px 0 2px;font-size:clamp(27px,4.2vw,55px);letter-spacing:-.07em}
+p{color:#bcbcc6;margin:3px 0 15px}
+button{background:#26262e;font:inherit;font-weight:750;color:#cbcad1;border:1px solid transparent;cursor:pointer;border-radius:12px;padding:10px 3px;min-height:43px;letter-spacing:-.04em;touch-action:manipulation}
+button[aria-pressed=true]{background:#f5f5f8;color:#141414}
+nav{position:sticky;top:0;z-index:3;background:#121215;padding:10px 0 12px}
+.bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.bar i{background:var(--c);width:11px;height:11px;display:inline-block;transform:rotate(-12deg);border-radius:3px;box-shadow:inset 0 0 0 1px #10101029}
+#styles button[aria-pressed=true]{background:var(--c);color:#100f13}
+#styles button[aria-pressed=true] i{background:#16161b}
+#scenes{margin-top:10px;display:flex;gap:5px}
+#scenes button{background:none;padding:5px 0;flex:1;min-height:38px;border-radius:0;color:#aaaab5;border-bottom:2px solid #303036}
+#scenes button[aria-pressed=true]{border-color:white;color:#fff}
+main.single{grid-template-columns:min(100%,360px);justify-content:center}main{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 2vw}
+figure{margin:0;min-width:0}
+.label{font-weight:850;font-size:17px;color:var(--c);margin-bottom:9px}
+.label small{color:#adadb9;font-weight:500;font-size:12px}
+.art{display:block;position:relative;overflow:hidden;width:100%;border-radius:16px;box-shadow:0 0 0 1px #ffffff18;aspect-ratio:1/2}
+.art a{display:block}.art img{position:absolute;display:block;max-width:none}
+footer{border-top:1px solid #35353b;margin-top:24px}
+#caption{margin:4px 0 18px;color:#ecebf1;font-size:16px}
+#caption b{color:var(--c)}
+.note{font-size:13px}
+@media(max-width:700px){
+header{padding:13px 0}h1{margin-top:4px}body{font-size:14px}nav{padding-top:6px}.bar{gap:5px}.bar button{font-size:13px;gap:4px}#scenes{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px;gap:0}#scenes button{font-size:13px;min-height:35px}
+main{grid-template-columns:repeat(2,1fr);gap:18px 12px}main.single{grid-template-columns:1fr}.label{font-size:14px}.label small{display:none}
+.art{border-radius:10px}.single .art{max-width:min(100%,36svh);margin:auto}.single .label{justify-content:center}.single figure{max-width:100%}main.compare{grid-template-columns:1fr}.compare .art{max-width:335px;margin:auto}.compare .label{max-width:335px;margin:0 auto 8px}
+#caption{font-size:14px;margin-bottom:12px}p{margin-bottom:8px}
+}
+</style></head>
+<body>
+<header><strong>LOVE <em>BATTLE</em></strong><span>DESIGN REVIEW　02</span><a href="../">1차 시안 ↗</a></header>
+<h1>팝아트, 세 가지 표정</h1>
+<p>같은 장면에서 색과 캐릭터를 비교해 보세요. 이미지를 누르면 시안 전체가 열려요.</p>
+<nav><div class="bar" id="styles"></div><div id="scenes"></div></nav>
+<div id="caption"></div><main></main>
+<footer><span>러브배틀 · 디자인 시안</span><a href="../../">현재 게임 플레이 ↗</a></footer>
+<p class="note">화면 구성과 캐릭터를 검토하기 위한 이미지입니다. 게임 선택은 10종 중 6종만 예시로 담았어요.</p>
+<script>
+const designs=[
+ ['오리지널','Original Pop','#ffde24','빨강과 파랑의 맞대결을 노란 만화책 한 장에 담았어요.'],
+ ['러브','Love Pop','#ff87bf','핑크와 민트, 둥근 글자로 둘 사이의 장난스러운 분위기를 살렸어요.'],
+ ['스트릿','Street Pop','#baf339','검정 바탕과 형광 라임, 찢어진 종이 질감으로 승부를 강조했어요.']
+]
+const bounds=[[[2,355,733,1086],[2,733,1447]],[[1,344,727,1086],[1,752,1447]],[[2,360,724,1086],[2,744,1447]]]
+const scenes=['홈','게임 선택','벌칙 카드','러브와이어','승패 결과','아이콘·표정']
+const $=s=>document.querySelector(s)
+function controls(el,labels,active,action){
+ el.innerHTML=labels.map((l,i)=>'<button aria-pressed="'+(i===active)+'" style="--c:'+(designs[i]?.[2]||'#fff')+'">'+l+'</button>').join('')
+ Array.from(el.children).forEach((b,i)=>b.onclick=()=>action(i))
+}
+function render(){
+ const [,style='all',screen='0']=location.hash.match(/^#(all|c[123])(?:-([0-6]))?$/)||[]
+ const d=style==='all'?3:Number(style[1])-1,n=Number(screen)
+ function change(s,t){location.hash=(s===3?'all':'c'+(s+1))+'-'+t}
+ controls($('#styles'),[...designs.map(x=>'<i></i>'+x[0]),'3안 비교'],d,i=>change(i,n))
+ controls($('#scenes'),[...scenes,'전체 보기'],n,i=>change(d,i))
+ $('#caption').innerHTML=d===3?'<b style="--c:#ffdf31">C-1 / C-2 / C-3</b>　'+(scenes[n]||'전체 시안'):'<b style="--c:'+designs[d][2]+'">C-'+(d+1)+' · '+designs[d][1]+'</b>　'+designs[d][3]
+ const main=$('main')
+ main.className=d===3?'compare':n===6?'':'single'
+ main.innerHTML=''
+ for(const k of d===3?[0,1,2]:[d]){
+ for(const j of n===6?[0,1,2,3,4,5]:[n]){
+ const [xx,yy]=bounds[k],a=j%3,b=Math.floor(j/3),x=xx[a]+2,y=yy[b]+2,w=xx[a+1]-x-2,h=yy[b+1]-y-2
+ const title='C-'+(k+1)+' · '+designs[k][0]+' / '+scenes[j],url='C'+(k+1)+'.webp'
+ const f=document.createElement('figure')
+ f.innerHTML='<div class="label" style="--c:'+designs[k][2]+'">'+title+'<small>크게 보기 ↗</small></div><a class="art" href="'+url+'" style="aspect-ratio:'+w+'/'+h+'"><img alt="'+title+'" src="'+url+'" style="width:'+1086/w*100+'%;left:'+(-x/w*100)+'%;top:'+(-y/h*100)+'%"></a>'
+ main.append(f)
+ }}
+ if(location.hash)window.scrollTo(0,$('nav').offsetTop>0?$('h1').offsetTop+$('h1').offsetHeight+$('p').offsetHeight+12:0)
+}
+window.onhashchange=render;render()
+</script></body></html>
+
+
